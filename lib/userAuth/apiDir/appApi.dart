@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:keshva_credit_update/animation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+const BASEURL = 'https://keshvacredit.com/api/v1/employee/api';
 
 class api {
    Future<void>savedata({
@@ -39,12 +40,15 @@ class api {
    }) async {
      try {
        final response = await http.post(
-         Uri.parse('https://keshvacredit.com/api/v1/employee/api/employee/Login'),
-         body: {
+         Uri.parse("${BASEURL}/employee/Login"),
+         headers: {
+           "Content-Type": "application/json"
+         },
+         body: jsonEncode({
            'username': username,
            'password': password,
          },
-       );
+       ));
 
        print('Status Code: ${response.statusCode}');
        print('Response Body: ${response.body}');
@@ -55,6 +59,8 @@ class api {
          if (data['token'] != null) {
            final prefs = await SharedPreferences.getInstance();
            await prefs.setString("token", data["token"]);
+           await prefs.setString("userName", data["userName"]);
+           print(data["userName"]);
          }
 
          return data;
@@ -81,7 +87,7 @@ class api {
 
      try {
        final response = await http.post(
-         Uri.parse("https://keshvacredit.com/api/v1/employee/api/employee/Login"),
+         Uri.parse("${BASEURL}/employee/Login"),
          headers: {
            "Content-Type": "application/json",
            "Authorization": "Bearer $token",
@@ -105,4 +111,29 @@ class api {
        return null;
      }
    }
+   Future<dynamic>allupdate()async{
+     final prefs = await SharedPreferences.getInstance();
+     String? token= prefs.getString("token");
+     String? userName=prefs.getString("userName");
+
+
+     final response= await http.post(
+         Uri.parse("https://keshvacredit.com/api/v1/employee/api/employee/Data"),
+       headers: {
+         "Content-Type": "application/json"
+       },
+       body: jsonEncode({
+         "username": userName,
+         "token" : token
+
+       }),
+     );
+
+     print("response body: ${response.body}");
+     final data = jsonDecode(response.body);
+     print("count ${data["count"]}");
+
+     return data;
+   }
+
 }

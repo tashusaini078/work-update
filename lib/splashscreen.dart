@@ -1,21 +1,18 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:keshva_credit_update/login/loginpage.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'homepage.dart';
 import 'login_page.dart';
 
 class splashscreen extends StatefulWidget {
   const splashscreen({super.key});
-
   @override
   State<splashscreen> createState() => _splashscreenState();
 }
 
 class _splashscreenState extends State<splashscreen> {
+
   @override
   void initState(){
     super.initState();
@@ -45,11 +42,11 @@ class _splashscreenState extends State<splashscreen> {
             SizedBox(height: 2),
             Text("keshvacredit",style: TextStyle(color: Colors.white,fontFamily: "Courier", fontSize: 25, fontWeight: FontWeight.bold),),
 
-            SizedBox(height: 50),
-            Lottie.asset("assets/Coding.json",width: 150),
+            SizedBox(height: 0),
+            Lottie.asset("assets/fly.json",width: 150,height: 150),
             // SizedBox(height: 70),
             // Text("keshvacredit",style: TextStyle(color: Colors.white,fontFamily: "Courier", fontSize: 22, fontWeight: FontWeight.bold),),
-            SizedBox(height: 70),
+            SizedBox(height: 0),
             Padding(
               padding: EdgeInsets.only(top: 10,left: 25,right: 25),
                child:  Text("KeshvaCredit offers seamless and reliable financial solutions in India",

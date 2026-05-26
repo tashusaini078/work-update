@@ -1,14 +1,14 @@
-import 'dart:async';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:keshva_credit_update/animation.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:keshva_credit_update/logout_page.dart';
+import 'package:keshva_credit_update/login_page.dart';
 import 'package:keshva_credit_update/previous.dart';
 import 'package:keshva_credit_update/profile_page.dart';
 import 'package:keshva_credit_update/userAuth/apiDir/appApi.dart';
+import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'login_page.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 
 
 class homepage extends StatefulWidget {
@@ -18,18 +18,52 @@ class homepage extends StatefulWidget {
 }
 
 class _homepageState extends State<homepage> {
+  bool showMsg =false;
   FocusNode nameFocus =FocusNode();
   FocusNode messageFocus =FocusNode();
   String? selectedDepartment;
   TextEditingController nameController = TextEditingController();
   TextEditingController messageController = TextEditingController();
+  @override
+  void initState(){
+    super.initState();
+    showdata();
+  }
+  void showdata()async{
+    final prefs = await SharedPreferences.getInstance();
+    String? userName= prefs.getString("userName");
+    setState(() {
+      nameController.text = userName ?? "";
+    });
+  }
+
+  void logoutdialog(BuildContext context){
+
+    showDialog(context: context, builder: (context)=>AlertDialog(
+      backgroundColor: Color(0xFF1D1D4E),
+
+      title: Text("logout",style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold,fontSize: 20)),
+      content: Text("Are you sure you want to logout?",style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold,fontSize: 20),),
+      actions: [
+        TextButton(onPressed: (){
+          Navigator.pop(context);
+        },
+            child: Text("cancel",style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold,fontSize: 20))
+        ),
+        TextButton(onPressed: (){
+          Navigator.push(context, MaterialPageRoute(builder:(context)=>login_page()));
+        }, child: Text("logout",style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold,fontSize: 20)))
+
+      ],
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xFF0E1235),
       appBar: AppBar(
-        backgroundColor: Color(0xFF3E3E68),
+        backgroundColor: Color(0xFF25255E),
         iconTheme: IconThemeData(
           color: Colors.white,
         ),
@@ -38,46 +72,98 @@ class _homepageState extends State<homepage> {
           style: TextStyle(color: Colors.white, fontSize: 22,fontWeight: FontWeight.bold),
         ),),
 
-        drawer :Drawer(
-          backgroundColor: Color(0xFF33335E),
-          child: ListView(
-            children: [
-              ListTile(
-                leading: Icon(Icons.person,color: Colors.white),
+        drawer :SizedBox(
+          width: 200,
+          child: Drawer(
+            backgroundColor: Color(0xFF0E1235),
 
-                onTap: (){
-                  Navigator.pop(context);
-                  Navigator.push(context, MaterialPageRoute(builder: (context)=> profile()));
-                },
-                title: Text("Profile",style: TextStyle(color: Colors.white)),
-                horizontalTitleGap: 10,
-              ),
-                  SizedBox(height: 15),
-                  ListTile(
-                    leading: Icon(Icons.work,color:Colors.white,),
-                    onTap: (){
-                      Navigator.pop(context);
-                      Navigator.push(context,MaterialPageRoute(builder: (context)=>previous_work()));
-                    },
-                    title: Text("Privious work update",style: TextStyle(color: Colors.white),),
-                    horizontalTitleGap: 20,
+            child: Column(
+              children: [
+                DrawerHeader(
+                    decoration: BoxDecoration(
+                      color: Color(0xFF25255E),
+                    ),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Column(
+                    children: [
+                      Lottie.asset("assets/Success.json",width: 100),
+                      Text(nameController.text,
+                      style: TextStyle(color: Colors.white,fontSize: 22,fontWeight:FontWeight.bold),textAlign: TextAlign.center,),
+                    ],
                   ),
+                ),
+                ),
 
-              SizedBox(height: 15),
-              ListTile(
-                leading:Icon(Icons.logout,color: Colors.white),
-                title:Text("logout",style: TextStyle(color: Colors.white),),
-                onTap: () async {
-                  final prefs=await SharedPreferences.getInstance();
-                  final String? token = prefs.getString("token");
-                  await prefs.remove("token");
+                SizedBox(height: 15),
+                ListTile(
+                  leading: Icon(Icons.person,color: Colors.white),
+                  onTap: (){
+                    Navigator.pop(context);
+                    Navigator.push(context, MaterialPageRoute(builder: (context)=> profile()));
+                  },
+                  title: Text("Profile",style: TextStyle(color: Colors.white)),
+                  horizontalTitleGap: 20,
+                ),
+                Divider(
+                  color: Colors.grey,
+                  thickness: 1,
+                ),
 
-                  Navigator.pop(context);
-                  Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>login_page()),(route)=>false);
-                },
-              ),
-             ],
-          ),
+                SizedBox(height: 15),
+                    ListTile(
+                      leading: Icon(Icons.work,color:Colors.white,),
+                      onTap: (){
+                        Navigator.pop(context);
+                        Navigator.push(context,MaterialPageRoute(builder: (context)=>previous_work()));
+                      },
+                      title: Text("All update",style: TextStyle(color: Colors.white),),
+                      horizontalTitleGap: 20,
+                    ),
+                Divider(
+                  color: Colors.grey,
+                  thickness: 1,
+                ),
+
+                SizedBox(height: 15),
+                ListTile(
+                  leading:Icon(Icons.logout,color: Colors.white),
+                  title:Text("logout",style: TextStyle(color: Colors.white),),
+                  horizontalTitleGap: 20,
+                  onTap: () async {
+                    final prefs = await SharedPreferences.getInstance();
+                    final String? token = prefs.getString("token");
+                    await prefs.remove("token");
+                    Navigator.pop(context);
+                    logoutdialog(context);
+                  }),
+                Divider(
+                  color: Colors.grey,
+                  thickness: 1,
+                ),
+                Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: SizedBox(
+                  height: 150,
+                  child: Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: Colors.white,width: 2)
+                    ),
+                    color: Color(0xFF0E1235),
+                    child: Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Center(
+                            child : Text("Success is not just about completing tasks, but also about learning and improving with every step we take.",
+                            style: TextStyle(color: Colors.white,fontSize: 14),textAlign: TextAlign.left,)
+                        ),
+                    ),
+                  ) ),
+              )
+               ],
+            ),
+            ),
         ),
 
       body: Container(
@@ -123,11 +209,18 @@ class _homepageState extends State<homepage> {
                                       TextField(
                                         controller: nameController,
                                         focusNode: nameFocus,
+                                        readOnly: true,
+                                        onTap: (){
+                                          setState(() {
+                                            showMsg = true;
+                                          });
+                                        },
                                         style: TextStyle(
                                             color: Colors.white, fontSize: 15),
                                         decoration: InputDecoration(
                                             labelText: "Enter Name",
-
+                                            helperText: showMsg ? "This field is only for read" : null,
+                                            helperStyle: TextStyle(color: Colors.white),
                                             focusedBorder: OutlineInputBorder(
                                               borderSide: BorderSide(color: Colors.red),
                                             ),
@@ -143,8 +236,19 @@ class _homepageState extends State<homepage> {
                                                 fontWeight: FontWeight.bold)),
                                       ),
                                     SizedBox(height: 25),
-                                    DropdownButtonFormField<String>(
-                                      dropdownColor: Color(0xFF13185A),
+
+                                    DropdownButtonFormField2<String>(
+                                      isExpanded: true,
+                                      menuItemStyleData: MenuItemStyleData(
+                                        height: 55,
+                                      ),
+                                        dropdownStyleData :DropdownStyleData(
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFF25255E),
+                                          border: Border.all(color: Colors.white,width: 2),
+                                          borderRadius: BorderRadius.circular(12)
+                                        )
+                                      ),
                                       items: [
                                         DropdownMenuItem(
                                           value: "Development",
@@ -154,12 +258,11 @@ class _homepageState extends State<homepage> {
                                             children: [
                                               Row(
                                                 children: [
-                                                  Icon(Icons.laptop,color: Colors.yellow,size: 18),
-                                                  SizedBox(width: 8),
-                                                  Text("Development"),
+                                                  Icon(Icons.laptop,color: Colors.white,size: 15),
+                                                  SizedBox(width: 15),
+                                                  Expanded(child: Text("Development",overflow: TextOverflow.ellipsis,)),
                                                 ],
                                               ),
-                                              SizedBox(height: 2),
                                             ],
                                           ),
                                         ),
@@ -171,11 +274,12 @@ class _homepageState extends State<homepage> {
                                             children: [
                                               Row(
                                                 children: [
-                                                  Icon(Icons.call,color: Colors.blue),
-                                                  SizedBox(width: 10),
-                                                  Text("Calling"),
+                                                  Icon(Icons.call,color: Colors.white,size: 15,),
+                                                  SizedBox(width: 15),
+                                                  Expanded(child: Text("Calling",overflow: TextOverflow.ellipsis,)),
                                                 ],
                                               ),
+
                                             ],
                                           ),
                                         ),
@@ -187,9 +291,9 @@ class _homepageState extends State<homepage> {
                                             children: [
                                               Row(
                                                 children: [
-                                                  Icon(Icons.group,color:Colors.white54),
+                                                  Icon(Icons.group,color:Colors.white),
                                                   SizedBox(width: 10),
-                                                  Text("Management"),
+                                                  Expanded(child: Text("Management",overflow: TextOverflow.ellipsis,)),
                                                 ],
                                               ),
                                             ],
@@ -260,6 +364,8 @@ class _homepageState extends State<homepage> {
                                                 "N/A",
                                             message: messageController.text,
                                           );
+                                        final prefs = await SharedPreferences.getInstance();
+                                        await prefs.setString("userName", nameController.text);
                                         Navigator.push(
                                             context,
                                             MaterialPageRoute(
@@ -295,7 +401,7 @@ class _homepageState extends State<homepage> {
                         ),
                       )),
                 ),
-                SizedBox(height: 160),
+                SizedBox(height: 100),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

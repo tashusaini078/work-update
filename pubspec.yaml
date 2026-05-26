@@ -39,6 +39,7 @@ dependencies:
   font_awesome_flutter: ^10.7.0
   lottie: ^2.4.0
   http: ^0.13.6
+  dropdown_button2: ^2.3.9
 
 
 dev_dependencies:
@@ -49,6 +50,7 @@ flutter_icons:
   android : true
   ios :     true
   image_path : "assets/appimage.jfif"
+
 
 
   # The "flutter_lints" package below contains a set of recommended lints to
@@ -80,6 +82,16 @@ flutter:
     - assets/ok.json
     - assets/robot.json
     - assets/appimage.jfif
+    - assets/fly.json
+    - assets/community.json
+    - assets/good1.png
+    - assets/best.png
+    - assets/best1.png
+    - assets/Success.json
+    - assets/pending2.png
+    - assets/good.png
+    - assets/bad.png
+    - assets/profileimage.png
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
